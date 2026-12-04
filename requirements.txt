@@ -1,0 +1,14 @@
+# Versions used to produce the results (Python 3.12, CUDA 12.8).
+torch==2.8.0
+transformers==4.57.1
+vllm==0.11.0
+accelerate==1.10.1
+tokenizers==0.22.1
+safetensors==0.6.2
+huggingface-hub==0.35.3
+numpy==1.26.4
+pyarrow==22.0.0
+# only needed for the optional adapter read-out in mechanism/valence_bundle_dump.py (WF_LORA)
+peft==0.17.1
+# only needed for the PDF export of the figures (figures/make_figures.py; then run: playwright install chromium)
+playwright==1.65.2

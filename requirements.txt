@@ -9,6 +9,5 @@ huggingface-hub==0.35.3
 numpy==1.26.4
 pyarrow==22.0.0
 # only needed for the optional adapter read-out in mechanism/valence_bundle_dump.py (WF_LORA)
-peft==0.17.1
 # only needed for the PDF export of the figures (figures/make_figures.py; then run: playwright install chromium)
 playwright==1.65.2

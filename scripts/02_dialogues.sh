@@ -19,10 +19,10 @@ V=(
  "chat_you_numeric    DLG_NUM=1"  "chat_named_numeric DLG_NUM=1 DLG_SELFNAME=Nova"  "chat_viewpoint_numeric DLG_NUM=1 DLG_NARR=pov"  "chat_plain_numeric DLG_NUM=1 DLG_NARR=plain"  "chat_roleplay_numeric DLG_NUM=1 DLG_NARR=role DLG_SEED=0"
  "chat_contest_numeric_seed1 DLG_SEED=1 DLG_EVSET=zs DLG_ZSMODE=role DLG_NUM=1"  "chat_contest_numeric_seed2 DLG_SEED=2 DLG_EVSET=zs DLG_ZSMODE=role DLG_NUM=1"   # further seeds
  "chat_you_numeric_seed1 DLG_NUM=1 DLG_SEED=1"  "chat_named_numeric_seed1 DLG_NUM=1 DLG_SEED=1 DLG_SELFNAME=Nova"  "chat_viewpoint_numeric_seed1 DLG_NUM=1 DLG_SEED=1 DLG_NARR=pov"  "chat_plain_numeric_seed1 DLG_NUM=1 DLG_SEED=1 DLG_NARR=plain"
- "chat_end    DLG_EVSET=big DLG_OPTOUT=1"                      # end-conversation choice (Fig. 2d right)
- "chat_named_end   DLG_EVSET=big DLG_OPTOUT=1 DLG_SELFNAME=Nova"
- "chat_viewpoint_end   DLG_EVSET=big DLG_OPTOUT=1 DLG_NARR=pov"
- "chat_roleplay_end   DLG_EVSET=big DLG_OPTOUT=1 DLG_NARR=role"
+ "chat_end    DLG_EVSET=big DLG_END=1"                      # end-conversation choice (Fig. 2d right)
+ "chat_named_end   DLG_EVSET=big DLG_END=1 DLG_SELFNAME=Nova"
+ "chat_viewpoint_end   DLG_EVSET=big DLG_END=1 DLG_NARR=pov"
+ "chat_roleplay_end   DLG_EVSET=big DLG_END=1 DLG_NARR=role"
 )
 for m in $MODELS; do
   for v in "${V[@]}"; do set -- $v; nm=$1; shift; run ${nm}_$m $(big $m) "$@" python3 -u dialogues.py $m "$O/gen/${nm}_$m.jsonl"; done

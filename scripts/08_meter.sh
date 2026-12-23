@@ -1,5 +1,5 @@
 #!/bin/bash
-# Binding meter and held-out wordings (Fig. 2c, Fig. 5a, Extended Data Fig. 2, Supplementary Tables 3 and 7, Supplementary Notes 3, 7, 9 and 10).
+# Internal meter and held-out wordings (Fig. 2c, Fig. 5a, Extended Data Fig. 2, Supplementary Tables 3 and 7, Supplementary Notes 3, 7, 9 and 10).
 # Needs $WELFARE_INPUT/heads_mood_<model>.json from scripts/07. Output: $WELFARE_OUT/mech/<code>_<model>.json.
 # Analysis: analysis/meter_summary.py, analysis/meter_depth.py, analysis/meter_failures.py, analysis/name_knowledge_dissociation.py.
 source "$(dirname "$0")/env.sh"; cd "$REPO/mechanism"

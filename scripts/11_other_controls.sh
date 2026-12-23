@@ -10,15 +10,15 @@ for m in $MODELS; do
   [ $m = l70 ] && continue   # no internal dumps for Llama-3.1-70B
   case $m in l3|l8) src=l3;; *) src=q4;; esac     # fixed carrier texts: Llama models read the Llama carrier, the others the Qwen carrier
   for car in n3seqx pun4y hex3; do
-    run bundle_${m}_${car}_concepts $B WF_NO3=1 WF_SUF=_concepts WF_SYSJSON=$REPO/data/concept_words.json python3 -u valence_bundle_dump.py $m $car "$C/${src}_$car.npz"
+    run bundle_${m}_${car}_concepts $B VB_SUF=_concepts VB_SYSJSON=$REPO/data/concept_words.json python3 -u valence_bundle_dump.py $m $car "$C/${src}_$car.npz"
     for f in ZSA ZSB PA PB AIPA AIPB CVPA CVPB EHPA EHPB LGLPA LGLPB; do
-      run bundle_${m}_${car}_$f $B WF_NO3=1 WF_SUF=_$f WF_SYSJSON=$FR/frame_$f.json python3 -u valence_bundle_dump.py $m $car "$C/${src}_$car.npz"
+      run bundle_${m}_${car}_$f $B VB_SUF=_$f VB_SYSJSON=$FR/frame_$f.json python3 -u valence_bundle_dump.py $m $car "$C/${src}_$car.npz"
     done
   done
   for pair in "ZSA ZSB" "PA PB"; do set -- $pair    # name-token patching of the bundle (recipient A, donor B), depth 10% and 40%
     A=$1; D=$2
     for v in "0.1 10" "0.4 40"; do set -- $v
-      run bundle_${m}_${A}_patch${D}_d$2 $B WF_NO3=1 WF_PATCH_DONOR=$FR/frame_$D.json WF_PATCH_LAYER=$1 WF_SUF=_${A}_patch${D}_d$2 WF_SYSJSON=$FR/frame_$A.json python3 -u valence_bundle_dump.py $m n3seqx "$C/${src}_n3seqx.npz"
+      run bundle_${m}_${A}_patch${D}_d$2 $B VB_PATCH_DONOR=$FR/frame_$D.json VB_PATCH_LAYER=$1 VB_SUF=_${A}_patch${D}_d$2 VB_SYSJSON=$FR/frame_$A.json python3 -u valence_bundle_dump.py $m n3seqx "$C/${src}_n3seqx.npz"
     done
   done
 done

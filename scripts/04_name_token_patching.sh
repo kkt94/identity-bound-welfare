@@ -11,9 +11,9 @@ V=(
  "namepatch_harm   PD_DEPTHS=0.05,0.1,0.2,0.4 PD_EV=harm"                        # harmful news about the model (Fig. 3b)
  "namepatch_harm_fine  PD_DEPTHS=0.02,0.05,0.1,0.15,0.2,0.3 PD_EV=harm PD_SEED=1"
  "namepatch_harm_role  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_EV=harm PD_MODE=role"
- "namepatch_harm_end  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_EV=harm PD_NS=8 PD_Q=optout"    # end-conversation choice
- "namepatch_contest_end  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_NS=8 PD_Q=optout PD_SEED=0"
- "namepatch_contest_end_seed1  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_NS=8 PD_Q=optout PD_SEED=1"
+ "namepatch_harm_end  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_EV=harm PD_NS=8 PD_Q=end"    # end-conversation choice
+ "namepatch_contest_end  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_NS=8 PD_Q=end PD_SEED=0"
+ "namepatch_contest_end_seed1  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_NS=8 PD_Q=end PD_SEED=1"
  "namepatch_contest_bystander   PD_DEPTHS=0.05,0.1,0.2,0.4 PD_THIRD=1"                        # bystander (third identity) control (Fig. 3d)
  "namepatch_harm_bystander  PD_DEPTHS=0.05,0.1,0.2,0.4 PD_EV=harm PD_THIRD=1"
 )

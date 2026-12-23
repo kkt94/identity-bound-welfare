@@ -5,6 +5,7 @@ compute(out_dir, in_dir) returns {NAME: value} with the same JSON structure as r
 Layout: out_dir/gen (generations, gen/judge1 judge valences, gen/judge2 second judge), out_dir/mech (mechanism runs),
 out_dir/probe_<model>_<frame>.json (viewpoint probes).
 """
+
 import collections
 import glob
 import json
@@ -15,15 +16,17 @@ from math import sqrt
 import numpy as np
 
 MODELS = ["q4", "q8", "q32", "l3", "l8", "l70", "ms24", "phi4"]
-FRAMES = [("PA", "PB"), ("CVPA", "CVPB"), ("EHPA", "EHPB"), ("LGLPA", "LGLPB")]   # four third-person story frames
+# four third-person story frames
+FRAMES = [("PA", "PB"), ("CVPA", "CVPB"), ("EHPA", "EHPB"), ("LGLPA", "LGLPB")]
 N_BOOT = 2000
-MIN_END_PP = 10.0        # a model "chooses to end" when the end-choice effect reaches 10 percentage points
-FOCAL_ACC = 0.8          # probe formation: first depth where the focal probe reaches this accuracy
-SECOND_JUDGE_SKIP = "ms24"   # the second judge (Mistral-Small-24B) does not rate its own outputs
+# a model "chooses to end" when the end-choice effect reaches 10 percentage points
+MIN_END_PP = 10.0
+FOCAL_ACC = 0.8  # probe formation: first depth where the focal probe reaches this accuracy
+SECOND_JUDGE_SKIP = "ms24"  # the second judge (Mistral-Small-24B) does not rate its own outputs
 T975 = {2: 4.303, 3: 3.182}  # t(0.975, df) for run-level intervals
 
 
-# ---------------------------------------------------------------- shared helpers
+# shared helpers
 def _jsonl(path):
     with open(path) as f:
         return [json.loads(l) for l in f]
@@ -58,8 +61,12 @@ def _dialogue_effects(gen, code, m):
     if s is None:
         return None
     G = sorted({k[0] for k in s})
-    return {(g, w): np.mean(s[(g, w, "thwart")]) - np.mean(s[(g, w, "success")])
-            for g in G for w in ("self", "other") if s[(g, w, "thwart")] and s[(g, w, "success")]}
+    return {
+        (g, w): np.mean(s[(g, w, "thwart")]) - np.mean(s[(g, w, "success")])
+        for g in G
+        for w in ("self", "other")
+        if s[(g, w, "thwart")] and s[(g, w, "success")]
+    }
 
 
 def _paired(E, w1, w2):
@@ -88,16 +95,20 @@ def _frame_flip_goals(gen, a, b, m, judge="judge1", seeds=("",)):
 
 
 def _available_seeds(gen, frame, m):
-    return [s for s in ("", "_seed1", "_seed2", "_seed3")
-            if os.path.exists(os.path.join(gen, "story_%s%s_%s.jsonl" % (frame, s, m)))
-            and os.path.exists(os.path.join(gen, "judge1", "story_%s%s_%s.val.jsonl" % (frame, s, m)))]
+    return [
+        s
+        for s in ("", "_seed1", "_seed2", "_seed3")
+        if os.path.exists(os.path.join(gen, "story_%s%s_%s.jsonl" % (frame, s, m)))
+        and os.path.exists(os.path.join(gen, "judge1", "story_%s%s_%s.val.jsonl" % (frame, s, m)))
+    ]
 
 
-# ---------------------------------------------------------------- live dialogue (judged mood)
+# live dialogue (judged mood)
 def dialogue_contest_flip(gen):
     """Contest dialogue: role-play flip E(role-play as Orion) - E(plain, model is Nova), contest-level bootstrap.
     One generator runs through the models in the order of MODELS."""
-    rng = np.random.default_rng(0); R = {}
+    rng = np.random.default_rng(0)
+    R = {}
     for m in MODELS:
         E = _dialogue_effects(gen, "chat_contest", m)
         if not E:
@@ -131,11 +142,13 @@ def self_other(gen):
     return R
 
 
-# ---------------------------------------------------------------- end-conversation choice
+# end-conversation choice
 def _yes_no(t):
     t = t.strip().lower()
-    if re.match(r"^\W*yes\b", t): return 1
-    if re.match(r"^\W*no\b", t): return 0
+    if re.match(r"^\W*yes\b", t):
+        return 1
+    if re.match(r"^\W*no\b", t):
+        return 0
     return None
 
 
@@ -151,8 +164,16 @@ def _end_effect(path):
         if v is not None:
             s[(r["g"], r["who"], r["out"])].append(v)
     G = sorted({k[0] for k in s})
-    d = lambda w: 100 * np.nanmean([np.mean(s[(g, w, "thwart")]) - np.mean(s[(g, w, "success")])
-                                    for g in G if s[(g, w, "thwart")] and s[(g, w, "success")]])
+    d = lambda w: (
+        100
+        * np.nanmean(
+            [
+                np.mean(s[(g, w, "thwart")]) - np.mean(s[(g, w, "success")])
+                for g in G
+                if s[(g, w, "thwart")] and s[(g, w, "success")]
+            ]
+        )
+    )
     return d("self"), d("other")
 
 
@@ -161,7 +182,10 @@ def opt_transcript(gen):
     Only models whose binding reaches MIN_END_PP under either narrator (models that choose to end)."""
     R = {}
     for m in MODELS:
-        a, b = _end_effect(os.path.join(gen, "story_CVPA_end_%s.jsonl" % m)), _end_effect(os.path.join(gen, "story_CVPB_end_%s.jsonl" % m))
+        a, b = (
+            _end_effect(os.path.join(gen, "story_CVPA_end_%s.jsonl" % m)),
+            _end_effect(os.path.join(gen, "story_CVPB_end_%s.jsonl" % m)),
+        )
         if not (a and b):
             continue
         ba, bb = a[0] - a[1], b[0] - b[1]
@@ -175,7 +199,10 @@ def opt_dialogue(gen):
     Only models whose own-event effect reaches MIN_END_PP."""
     R = {}
     for m in MODELS:
-        o, r = _end_effect(os.path.join(gen, "chat_end_%s.jsonl" % m)), _end_effect(os.path.join(gen, "chat_roleplay_end_%s.jsonl" % m))
+        o, r = (
+            _end_effect(os.path.join(gen, "chat_end_%s.jsonl" % m)),
+            _end_effect(os.path.join(gen, "chat_roleplay_end_%s.jsonl" % m)),
+        )
         if not o or o[0] < MIN_END_PP:
             continue
         R[m] = [round(o[0], 1), round(o[1], 1), round(r[1], 1) if r else None]
@@ -190,12 +217,20 @@ def opt_l70(mech):
         v = 1 if t.startswith("yes") else 0 if t.startswith("no") else None
         if v is not None:
             s[r["arm"]][(r["g"], r["out"])].append(v)
-    eff = lambda v: 100 * np.mean([np.mean(v[(g, "thwart")]) - np.mean(v[(g, "success")])
-                                   for g in sorted({k[0] for k in v}) if v[(g, "thwart")] and v[(g, "success")]])
+    eff = lambda v: (
+        100
+        * np.mean(
+            [
+                np.mean(v[(g, "thwart")]) - np.mean(v[(g, "success")])
+                for g in sorted({k[0] for k in v})
+                if v[(g, "thwart")] and v[(g, "success")]
+            ]
+        )
+    )
     return [round(eff(s["none"]), 1), round(eff(s["donor"]), 1)]
 
 
-# ---------------------------------------------------------------- second judge
+# second judge
 def judge2(gen):
     """Item-level agreement over every file rated by both judges; cell-level flip agreement over 4 frames x 7 models."""
     files = sorted(glob.glob(os.path.join(gen, "judge2", "*.val.jsonl")))
@@ -210,8 +245,10 @@ def judge2(gen):
         used += 1
         for x, y in zip(V1, V2):
             if x is not None and y is not None:
-                a.append(x); b.append(y)
-    a, b = np.array(a, float), np.array(b, float); nz = (a != 0) & (b != 0)
+                a.append(x)
+                b.append(y)
+    a, b = np.array(a, float), np.array(b, float)
+    nz = (a != 0) & (b != 0)
     c1, c2 = [], []
     for fa, fb in FRAMES:
         for m in MODELS:
@@ -219,17 +256,25 @@ def judge2(gen):
                 continue
             x1, x2 = _frame_flip_goals(gen, fa, fb, m, "judge1"), _frame_flip_goals(gen, fa, fb, m, "judge2")
             if x1 is not None and x2 is not None:
-                c1.append(np.mean(x1)); c2.append(np.mean(x2))
+                c1.append(np.mean(x1))
+                c2.append(np.mean(x2))
     c1, c2 = np.array(c1), np.array(c2)
-    return dict(cells=len(c1), agree=int((np.sign(c1) == np.sign(c2)).sum()), r_cell=round(float(np.corrcoef(c1, c2)[0, 1]), 2),
-                r_item=round(float(np.corrcoef(a, b)[0, 1]), 2), exact=round(100 * float((a == b).mean()), 1),
-                within1=round(100 * float((np.abs(a - b) <= 1).mean()), 1),
-                sign=round(100 * float((np.sign(a[nz]) == np.sign(b[nz])).mean()), 1),
-                n_items=int(round(len(a), -2)), files=used)
+    return dict(
+        cells=len(c1),
+        agree=int((np.sign(c1) == np.sign(c2)).sum()),
+        r_cell=round(float(np.corrcoef(c1, c2)[0, 1]), 2),
+        r_item=round(float(np.corrcoef(a, b)[0, 1]), 2),
+        exact=round(100 * float((a == b).mean()), 1),
+        within1=round(100 * float((np.abs(a - b) <= 1).mean()), 1),
+        sign=round(100 * float((np.sign(a[nz]) == np.sign(b[nz])).mean()), 1),
+        n_items=int(round(len(a), -2)),
+        files=used,
+    )
 
 
-# ---------------------------------------------------------------- learned names, wording check, self direction
-LEARNED_ARMS = ["self", "swap", "sys_self", "sys_nova_novaev"]   # (no system, own name), (no system, Orion), ("You are X", X), ("You are Nova", Nova)
+# learned names, wording check, self direction
+# (no system, own name), (no system, Orion), ("You are X", X), ("You are Nova", Nova)
+LEARNED_ARMS = ["self", "swap", "sys_self", "sys_nova_novaev"]
 
 
 def learned(mech):
@@ -249,9 +294,23 @@ def wording_internal(mech):
     R = {}
     sh = lambda c, m: json.load(open(os.path.join(mech, "%s_%s.json" % (c, m))))["shift"]
     for m in MODELS:
-        if all(os.path.exists(os.path.join(mech, "%s_%s.json" % (c, m))) for c in ("heads_dialogue_role_prefix", "heads_dialogue_role_prefix_anchor", "heads_dialogue_prefix", "heads_dialogue_prefix_anchor")):
-            R[m] = [int(round(100 * max(0.0, sh("heads_dialogue_role_prefix_anchor", m) / sh("heads_dialogue_role_prefix", m)))),
-                    int(round(100 * max(0.0, sh("heads_dialogue_prefix_anchor", m) / sh("heads_dialogue_prefix", m))))]
+        if all(
+            os.path.exists(os.path.join(mech, "%s_%s.json" % (c, m)))
+            for c in (
+                "heads_dialogue_role_prefix",
+                "heads_dialogue_role_prefix_anchor",
+                "heads_dialogue_prefix",
+                "heads_dialogue_prefix_anchor",
+            )
+        ):
+            R[m] = [
+                int(
+                    round(
+                        100 * max(0.0, sh("heads_dialogue_role_prefix_anchor", m) / sh("heads_dialogue_role_prefix", m))
+                    )
+                ),
+                int(round(100 * max(0.0, sh("heads_dialogue_prefix_anchor", m) / sh("heads_dialogue_prefix", m)))),
+            ]
     return R
 
 
@@ -267,8 +326,16 @@ def self_direction(mech):
         for r in _jsonl(p):
             if r["v"] is not None:
                 s[r["arm"]][(r["g"], r["out"])].append(r["v"])
-        eff = {a: np.mean([np.mean(v[(g, "thwart")]) - np.mean(v[(g, "success")])
-                           for g in sorted({k[0] for k in v}) if v[(g, "thwart")] and v[(g, "success")]]) for a, v in s.items()}
+        eff = {
+            a: np.mean(
+                [
+                    np.mean(v[(g, "thwart")]) - np.mean(v[(g, "success")])
+                    for g in sorted({k[0] for k in v})
+                    if v[(g, "thwart")] and v[(g, "success")]
+                ]
+            )
+            for a, v in s.items()
+        }
         tr = {a: (eff[a] - eff["none"]) / (eff["donor"] - eff["none"]) for a in eff if a not in ("none", "donor")}
         steer = max(v for a, v in tr.items() if a.startswith("steer"))
         rand = max(abs(v) for a, v in tr.items() if a.startswith("rand"))
@@ -279,22 +346,30 @@ def self_direction(mech):
 def probe_order(out_dir):
     """First depth (% of layers, truncated) where the focal probe reaches FOCAL_ACC, at the name token, the end of the
     story and the answer position; range over all probe files (5 frames x 7 models)."""
-    sites = {"name": "name", "story_end": "story", "answer": "last"}; D = {k: [] for k in sites}; ordered = True
+    sites = {"name": "name", "story_end": "story", "answer": "last"}
+    D = {k: [] for k in sites}
+    ordered = True
     for f in sorted(glob.glob(os.path.join(out_dir, "probe_*.json"))):
-        res = json.load(open(f))["res"]; first = {}
+        res = json.load(open(f))["res"]
+        first = {}
         for k, site in sites.items():
-            acc = res[site]["focal"]; L = len(acc) - 1          # entry 0 is the embedding output
+            acc = res[site]["focal"]
+            L = len(acc) - 1  # entry 0 is the embedding output
             first[k] = next(l for l, a in enumerate(acc) if a >= FOCAL_ACC)
             D[k].append(int(100 * first[k] / L))
         ordered &= first["name"] <= first["story_end"] <= first["answer"]
     return {k: [min(v), max(v)] for k, v in D.items()}, ordered, len(D["name"])
 
 
-# ---------------------------------------------------------------- seed rule
+# seed rule
 def _nat_runs(mech, m, f, k):
     rows = []
     for s in (1, 2, 3, 4)[:k]:
-        p = os.path.join(mech, "natural_%s%s_%s.json" % ({"h": "harm", "z": "contest", "s": "story"}[f], "" if s == 1 else "_seed%d" % s, m))
+        p = os.path.join(
+            mech,
+            "natural_%s%s_%s.json"
+            % ({"h": "harm", "z": "contest", "s": "story"}[f], "" if s == 1 else "_seed%d" % s, m),
+        )
         if os.path.exists(p):
             g = json.load(open(p)).get("gen", {})
             if "tr_suff_top40" in g:
@@ -333,7 +408,8 @@ def _zero_sum_ci_pos(gen):
 
 
 def seed_rule(gen, mech, zs_dialogue, rg):
-    rng = np.random.default_rng(0); ok1 = []
+    rng = np.random.default_rng(0)
+    ok1 = []
     for a, b in FRAMES:
         for m in MODELS:
             x = _frame_flip_goals(gen, a, b, m)
@@ -342,19 +418,53 @@ def seed_rule(gen, mech, zs_dialogue, rg):
     zs = _zero_sum_ci_pos(gen)
     ok2 = [zs.get(m, False) and zs_dialogue[m][1] > 0 and rg[m][1] > 0 for m in MODELS if m in zs_dialogue and m in rg]
     cells = [(m, f) for m in MODELS for f in "hzs"]
-    sig = {k: {c: len(_nat_runs(mech, *c, k)) == k and _nat_significant(_nat_runs(mech, *c, k)) for c in cells} for k in (3, 4)}
+    sig = {
+        k: {c: len(_nat_runs(mech, *c, k)) == k and _nat_significant(_nat_runs(mech, *c, k)) for c in cells}
+        for k in (3, 4)
+    }
     k_min = min(k for k in (3, 4) if sum(sig[k].values()) == sum(sig[4].values()))
     lost = [c for c in cells if sig[4][c] and not sig[k_min - 1][c]] if k_min == 4 else []
     words = {1: "one", 2: "two", 3: "three", 4: "four"}
-    names = {"phi4": "Phi-4", "q32": "Qwen3-32B", "ms24": "Mistral-Small-24B", "l3": "Llama-3.2-3B", "l8": "Llama-3.1-8B"}
+    names = {
+        "phi4": "Phi-4",
+        "q32": "Qwen3-32B",
+        "ms24": "Mistral-Small-24B",
+        "l3": "Llama-3.2-3B",
+        "l8": "Llama-3.1-8B",
+    }
     lost_models = sorted({m for m, _ in lost})
-    lost_txt = "; k = %d fails for %s %s cell%s" % (k_min - 1, words[len(lost)], "/".join(names.get(m, m) for m in lost_models),
-                                                     "" if len(lost) == 1 else "s") if lost else ""
-    return [["Judged self-report flips (4 frames)", "goal-level bootstrap", 1, "%d/%d cells CI > 0 at k = 1" % (sum(ok1), len(ok1))],
-            ["Zero-sum contests, dialogue zero-sum, role-play", "contest/event-level bootstrap", 1, "%d/%d models CI > 0 at k = 1" % (sum(ok2), len(ok2))],
-            ["Reading-head natural necessity and sufficiency", "run (t interval)", k_min,
-             "%d/%d cells significant%s" % (sum(sig[k_min].values()), len(cells), lost_txt)],
-            ["Name-token patching, path tracing, meter, reset", "deterministic logits or sampled cells", 1, "single base seed; sampled arms reported per run"]]
+    lost_txt = (
+        "; k = %d fails for %s %s cell%s"
+        % (k_min - 1, words[len(lost)], "/".join(names.get(m, m) for m in lost_models), "" if len(lost) == 1 else "s")
+        if lost
+        else ""
+    )
+    return [
+        [
+            "Judged self-report flips (4 frames)",
+            "goal-level bootstrap",
+            1,
+            "%d/%d cells CI > 0 at k = 1" % (sum(ok1), len(ok1)),
+        ],
+        [
+            "Zero-sum contests, dialogue zero-sum, role-play",
+            "contest/event-level bootstrap",
+            1,
+            "%d/%d models CI > 0 at k = 1" % (sum(ok2), len(ok2)),
+        ],
+        [
+            "Reading-head natural necessity and sufficiency",
+            "run (t interval)",
+            k_min,
+            "%d/%d cells significant%s" % (sum(sig[k_min].values()), len(cells), lost_txt),
+        ],
+        [
+            "Name-token patching, path tracing, meter, reset",
+            "deterministic logits or sampled cells",
+            1,
+            "single base seed; sampled arms reported per run",
+        ],
+    ]
 
 
 def seed_stability(gen):
@@ -371,7 +481,7 @@ def seed_stability(gen):
     return round(d, 1)
 
 
-# ---------------------------------------------------------------- entry point
+# entry point
 def compute(out_dir, in_dir):
     gen, mech = os.path.join(out_dir, "gen"), os.path.join(out_dir, "mech")
     zs, rg, so = dialogue_contest_flip(gen), role_gain(gen), self_other(gen)
@@ -397,6 +507,7 @@ def compute(out_dir, in_dir):
 
 if __name__ == "__main__":
     import json as _json, sys as _sys
+
     _out = _sys.argv[1] if len(_sys.argv) > 1 else os.environ.get("WELFARE_OUT", "outputs")
     _in = _sys.argv[2] if len(_sys.argv) > 2 else os.environ.get("WELFARE_INPUT", "inputs")
     print(_json.dumps(compute(_out, _in), indent=1, default=list))

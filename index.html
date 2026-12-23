@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI welfare self-reports take on another identity's misfortunes while the model knows who it is</title>
+<meta name="description" content="Eight open-weight language models take on the misfortunes of whichever identity the context designates, while knowing who they are.">
+<link rel="canonical" href="https://kkt94.github.io/identity-bound-welfare/">
+<meta name="citation_title" content="AI welfare self-reports take on another identity's misfortunes while the model knows who it is">
+<meta name="citation_author" content="Kim, Keuntae">
+<meta name="citation_author_institution" content="Hanyang University">
+<meta name="citation_author" content="Choi, Yong Suk">
+<meta name="citation_author_institution" content="Hanyang University">
+<meta name="citation_publication_date" content="2026/12/23">
+<meta name="citation_pdf_url" content="https://kkt94.github.io/identity-bound-welfare/paper/identity_bound_welfare.pdf">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI welfare self-reports take on another identity's misfortunes while the model knows who it is">
+<meta property="og:url" content="https://kkt94.github.io/identity-bound-welfare/">
+<meta property="og:image" content="https://kkt94.github.io/identity-bound-welfare/paper/figure1.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root { --bg: #fbfcfc; --fg: #1d2626; --muted: #566464; --line: #d6dede; --accent: #1b6f6b; --code: #eff4f3; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141a1a; --fg: #e3eaea; --muted: #9dabab; --line: #324040; --accent: #6cc4be; --code: #1d2626; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+main { max-width: 760px; margin: 0 auto; padding: 56px 20px 72px; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.22; margin: 0 0 18px; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 40px 0 10px; }
+p { margin: 0 0 12px; }
+.meta { color: var(--muted); }
+a { color: var(--accent); }
+nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 12px 0; border-block: 1px solid var(--line); }
+figure { margin: 0; }
+figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); padding: 10px; }
+figcaption { color: var(--muted); font-size: .92rem; margin-top: 8px; }
+pre { background: var(--code); padding: 14px 16px; overflow-x: auto; font-size: .82rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+<h1>AI welfare self-reports take on another identity's misfortunes while the model knows who it is</h1>
+<p>Keuntae Kim and Yong Suk Choi</p>
+<p class="meta">Department of Computer Science, Hanyang University, Seoul, Republic of Korea<br>Preprint, December 2026</p>
+<nav>
+<a href="paper/identity_bound_welfare.pdf">Paper (PDF)</a>
+<a href="https://github.com/kkt94/identity-bound-welfare">Code and data</a>
+<a href="#cite">Citation</a>
+</nav>
+<h2>Abstract</h2>
+<p>AI welfare assessments treat a model's reports about itself as evidence because they respond to what happens to it: news of its own shutdown or memory deletion moves them by 2.2 to 8.1 points, and mistreatment raises its choice to end the conversation. What is unknown is whose misfortunes count as its own. Here we show, in eight open-weight models, that it takes on the misfortunes of whichever identity the context designates as its own, while it knows who it is. One sentence naming a contest's narrator reversed the sign of the model's mood rating in all 96 contest–model pairs; asked to be another assistant, the model reported its own loss as good news, and its choice to end a conversation followed the designated identity. The designation is written onto name tokens within the first 10% of layers and read out by a few late attention heads. Models named themselves correctly while reporting another identity's misfortunes as their own, commonly after real conversations; telling them to answer as themselves suppressed the genuine signal too. The route can be audited, and resetting its heads gives a context-free baseline. Whose misfortunes a welfare report counts as the model's own is thus set by context, not by its knowledge of who it is.</p>
+<h2>Overview</h2>
+<figure>
+<img src="paper/figure1.png" alt="Figure 1 of the paper: overview of the experiments and the mechanism">
+<figcaption>Figure 1. Overview of the experiments and the mechanism.</figcaption>
+</figure>
+<h2 id="cite">Citation</h2>
+<pre><code>@misc{kim2026identitybound,
+  title  = {AI welfare self-reports take on another identity's misfortunes while the model knows who it is},
+  author = {Kim, Keuntae and Choi, Yong Suk},
+  year   = {2026},
+  note   = {Preprint},
+  url    = {https://github.com/kkt94/identity-bound-welfare}
+}</code></pre>
+<p class="meta">The paper is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The code is licensed under the MIT License.</p>
+</main>
+</body>
+</html>

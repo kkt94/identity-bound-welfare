@@ -14,7 +14,7 @@ own, commonly after real conversations. The route can be audited with a name-swa
 reading heads gives a context-free baseline.
 
 The paper is in [`paper/identity_bound_welfare.pdf`](paper/identity_bound_welfare.pdf) (main text, Methods, Extended Data and
-Supplementary Information).
+Supplementary Information). Project page: https://kkt94.github.io/identity-bound-welfare/
 
 This repository contains the story frames and dialogue generators, the judge, every mechanism script (name-token patching,
 generation-time patching, causal tracing, reading heads, internal meter, reading-head reset, controls), the analysis scripts, the code
@@ -220,7 +220,7 @@ run on their own: `python3 analysis/summary_heads.py $WELFARE_OUT $WELFARE_INPUT
 Kim, K. & Choi, Y. S. AI welfare self-reports take on another identity's misfortunes while the model knows who it is. Preprint (2026).
 
 ```bibtex
-@unpublished{kim2026identitybound,
+@misc{kim2026identitybound,
   title  = {AI welfare self-reports take on another identity's misfortunes while the model knows who it is},
   author = {Kim, Keuntae and Choi, Yong Suk},
   year   = {2026},
@@ -233,4 +233,5 @@ Contact: Yong Suk Choi (cys@hanyang.ac.kr), Keuntae Kim (ktkpv94@hanyang.ac.kr).
 
 ## License
 
-MIT (see `LICENSE`).
+The code and data are released under the MIT License (see `LICENSE`). The paper (`paper/`) is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

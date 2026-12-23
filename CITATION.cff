@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Identity-bound welfare self-reports: code and data"
+type: software
+authors:
+  - family-names: Kim
+    given-names: Keuntae
+    affiliation: "Hanyang University"
+  - family-names: Choi
+    given-names: Yong Suk
+    affiliation: "Hanyang University"
+version: "1.0"
+date-released: 2026-12-23
+license: MIT
+repository-code: "https://github.com/kkt94/identity-bound-welfare"
+url: "https://kkt94.github.io/identity-bound-welfare/"
+keywords:
+  - AI welfare
+  - self-report
+  - language models
+  - role-play
+  - identity
+  - mechanistic interpretability
+preferred-citation:
+  type: generic
+  title: "AI welfare self-reports take on another identity's misfortunes while the model knows who it is"
+  authors:
+    - family-names: Kim
+      given-names: Keuntae
+      affiliation: "Hanyang University"
+    - family-names: Choi
+      given-names: Yong Suk
+      affiliation: "Hanyang University"
+  year: 2026
+  month: 12
+  notes: "Preprint"
+  url: "https://github.com/kkt94/identity-bound-welfare"

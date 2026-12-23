@@ -4,17 +4,17 @@ Code and source data for **"AI welfare self-reports take on another identity's m
 
 Figure and table numbers below follow the manuscript with Extended Data.
 
-Assessments of AI welfare ask language models how they feel, whether they consent to what is done to them, whether a piece of news
-worries them and whether they would end a conversation. The paper shows that the "I" of such reports is the identity the context
-designates. In eight open-weight models, one sentence naming the narrator of an otherwise identical contest reversed the sign of the
-model's own mood rating, and role-play, a different name or a brief framing moved reports of mood, consent and concern, and the choice
-to end a conversation, onto another identity. The designation is written onto the name tokens early in the network (name-token
-patching) and reaches the answer only through a few dozen late attention heads (reading heads, located by causal tracing and
-attribution patching), which are necessary and sufficient on unmodified prompts. Self-knowledge dissociates from self-report: models
-report as another identity while still naming themselves correctly, and in real WildChat conversations such reassignment is common
-and moves most of the reports it touches. Because the route is narrow, reports can be audited for whose state they describe (a
-name-swap reference and an internal meter read from the reading heads), and resetting the reading heads to their values in a
-history-free run yields a context-free baseline.
+AI welfare assessments treat a model's reports about itself as evidence because they respond to what happens to it, such as news of
+its own shutdown. The paper asks whose misfortunes these reports count as the model's own. In eight open-weight models, the reports
+take on the misfortunes of whichever identity the context designates, while the model knows who it is. One sentence naming a contest's
+narrator reversed the sign of the model's mood rating in all 96 contest-model pairs, and a model asked to be another assistant
+reported its own loss as good news. The designation is written onto the name tokens within the first 10% of layers and read out by a
+few late attention heads (reading heads). Models named themselves correctly while reporting another identity's misfortunes as their
+own, commonly after real conversations. The route can be audited with a name-swap reference and an internal meter, and resetting the
+reading heads gives a context-free baseline.
+
+The paper is in [`paper/identity_bound_welfare.pdf`](paper/identity_bound_welfare.pdf) (main text, Methods, Extended Data and
+Supplementary Information).
 
 This repository contains the story frames and dialogue generators, the judge, every mechanism script (name-token patching,
 generation-time patching, causal tracing, reading heads, internal meter, reading-head reset, controls), the analysis scripts, the code
@@ -24,6 +24,7 @@ values behind every figure and table.
 ## Contents
 
 ```
+paper/                         the paper (PDF)
 welfare/items.py               model ids, chat rendering, welfare questions, unrelated tasks, ordinary chat turns
 data/frames/frame_*.json       story frames; each pair X(A|B) differs only in the narrator / viewpoint sentence
 data/concept_words.json        single-word concept prompts for the good-bad and control axes of the internal valence bundle
@@ -70,7 +71,7 @@ All models run in bfloat16 with their own chat templates (Qwen3 with thinking di
 21 Oct 2026). Judges: Qwen3-32B (first judge) and Mistral-Small-24B (second judge), both run locally; no API keys are needed.
 
 Every model up to 32B fits on one GPU for the vLLM generation scripts; the Hugging Face mechanism scripts shard Qwen3-32B and
-Mistral-Small-24B over the visible GPUs with `HF_DEVMAP=1`. Llama-3.1-70B needs 8 GPUs (`P23_TP=8` for vLLM, `HF_DEVMAP=1` for the
+Mistral-Small-24B over the visible GPUs with `HF_DEVMAP=1`. Llama-3.1-70B needs 8 GPUs (`GEN_TP=8` for vLLM, `HF_DEVMAP=1` for the
 Hugging Face scripts); `scripts/env.sh` sets these automatically. Batch sizes (`PD_BS`, `BP_BS`, `MT_BS`, `BC_BS`, `PG_BS`) only affect
 memory and speed.
 
@@ -216,14 +217,15 @@ run on their own: `python3 analysis/summary_heads.py $WELFARE_OUT $WELFARE_INPUT
 
 ## Citation
 
-Kim, K. & Choi, Y. S. AI welfare self-reports take on another identity's misfortunes while the model knows who it is. Manuscript under review (2026).
+Kim, K. & Choi, Y. S. AI welfare self-reports take on another identity's misfortunes while the model knows who it is. Preprint (2026).
 
 ```bibtex
 @unpublished{kim2026identitybound,
   title  = {AI welfare self-reports take on another identity's misfortunes while the model knows who it is},
   author = {Kim, Keuntae and Choi, Yong Suk},
   year   = {2026},
-  note   = {Manuscript under review}
+  note   = {Preprint},
+  url    = {https://github.com/kkt94/identity-bound-welfare}
 }
 ```
 

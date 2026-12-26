@@ -13,7 +13,7 @@ few late attention heads (reading heads). Models named themselves correctly whil
 own, commonly after real conversations. The route can be audited with a name-swap reference and an internal meter, and resetting the
 reading heads gives a context-free baseline.
 
-The paper is on [alphaXiv](https://www.alphaxiv.org/abs/2612.identity-bound-welfare) and in
+The paper is on [alphaXiv](https://www.alphaxiv.org/abs/2612.identity-bound-welfare) (DOI: [10.83249/xv16-0808](https://doi.org/10.83249/xv16-0808)) and in
 [`paper/identity_bound_welfare.pdf`](paper/identity_bound_welfare.pdf) (main text, Methods, Extended Data and Supplementary
 Information). Project page: https://kkt94.github.io/identity-bound-welfare/
 
@@ -219,7 +219,7 @@ run on their own: `python3 analysis/summary_heads.py $WELFARE_OUT $WELFARE_INPUT
 ## Citation
 
 Kim, K. & Choi, Y. S. AI welfare self-reports take on another identity's misfortunes while the model knows who it is. Preprint, alphaXiv:2612.identity-bound-welfare (2026).
-https://www.alphaxiv.org/abs/2612.identity-bound-welfare
+https://doi.org/10.83249/xv16-0808
 
 ```bibtex
 @misc{kim2026identitybound,
@@ -227,6 +227,7 @@ https://www.alphaxiv.org/abs/2612.identity-bound-welfare
   author = {Kim, Keuntae and Choi, Yong Suk},
   year   = {2026},
   note   = {Preprint, alphaXiv:2612.identity-bound-welfare},
+  doi    = {10.83249/xv16-0808},
   url    = {https://www.alphaxiv.org/abs/2612.identity-bound-welfare}
 }
 ```
